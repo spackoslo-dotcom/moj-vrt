@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#245b38"><meta name="description" content="Moj VRT – osebni vrtnarski pomočnik">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Moj VRT</title>
+<style>
+:root{--green:#245b38;--green2:#36794b;--bg:#f4f7f1;--card:#fff;--ink:#203126;--muted:#68776c;--line:#e1e9df;--gold:#e4b84f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:82px}
+header{background:linear-gradient(135deg,#1d4d30,#3d8050);color:white;padding:22px 18px 20px;border-radius:0 0 24px 24px}
+header .top{display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0}header p{margin:6px 0 0;color:#e3f0e5;font-size:14px}
+main{max-width:760px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #163c1710}
+h2{font-size:19px;margin:5px 0 12px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px}.weather{display:grid;grid-template-columns:1fr 1fr;gap:8px}.weather .metric{background:#f1f7ef;border-radius:12px;padding:12px}.big{font-size:25px;font-weight:700;color:var(--green)}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:white;font-weight:650;font-size:14px;cursor:pointer}.secondary{background:#edf4ec;color:var(--green)}.danger{background:#fff0ed;color:#9b3527}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,select,textarea{width:100%;border:1px solid #d5dfd4;border-radius:11px;padding:11px;background:white;color:var(--ink);font:inherit;margin:5px 0 10px}textarea{min-height:90px;resize:vertical}label{font-size:13px;font-weight:650;color:#425447}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:#607064;padding:7px 4px;flex:1;font-size:11px}nav button.active{color:var(--green);background:#edf5ec}nav span{display:block;font-size:20px;margin-bottom:2px}
+.item{border-bottom:1px solid var(--line);padding:10px 0}.item:last-child{border:0}.tag{display:inline-block;background:#edf5ec;color:var(--green);border-radius:30px;padding:3px 9px;font-size:12px}
+.check{display:flex;gap:9px;align-items:flex-start}.check input{width:auto;margin:4px 0}.photo{max-width:100%;border-radius:12px;margin-top:8px}.empty{color:var(--muted);font-size:14px;padding:10px 0}
+</style></head>
+<body>
+<header><div class="top"><div><h1>🌱 Moj VRT</h1><p>Osebni vrtnarski pomočnik · okolica Žalca</p></div><div style="font-size:28px">🌿</div></div></header>
+<main>
+<section id="home" class="page active">
+ <div class="card"><h2>Vreme za okolico Žalca</h2><div id="weather" class="weather"><div class="metric"><div class="muted">Trenutno</div><div class="big">—</div></div><div class="metric"><div class="muted">Naslednjih 24 ur</div><div class="big">—</div></div></div><p id="weatherNote" class="muted">Pridobivam vremenske podatke …</p><button class="secondary" onclick="loadWeather()">Osveži vreme</button></div>
+ <div class="card"><h2>Ta teden na vrtu</h2><div id="weekly"></div></div>
+ <div class="card"><h2>Moji posevki</h2><div class="row"><div><div class="big" id="cropCount">0</div><div class="muted">vpisanih posevkov</div></div><div><div class="big" id="entryCount">0</div><div class="muted">zapisov v dnevniku</div></div></div><button class="secondary" onclick="showPage('crops')">Uredi posevke</button></div>
+</section>
+<section id="crops" class="page">
+ <h2>🌱 Moji posevki</h2><div class="card"><h3>Dodaj posevek ali rastlino</h3><label>Ime</label><input id="cropName" placeholder="npr. zimska solata, motovilec, maline"><div class="row"><div><label>Lokacija</label><select id="cropPlace"><option>Vrt</option><option>Rastlinjak</option><option sadovnjak>Sadovnjak</option><option>Drugo</option></select></div><div><label>Datum setve / sajenja</label><input id="cropDate" type="date"></div></div><label>Opombe</label><textarea id="cropNote" placeholder="Sorta, količina, posebnosti …"></textarea><button onclick="addCrop()">Shrani posevek</button></div><div class="card"><h3>Seznam</h3><div id="cropList"></div></div>
+</section>
+<section id="calendar" class="page">
+ <h2>📅 Koledar opravil</h2><div class="card"><h3>Dodaj opravilo</h3><label>Opravilo</label><input id="taskName" placeholder="npr. pregled rastlinjaka"><div class="row"><div><label>Datum</label><input id="taskDate" type="date"></div><div><label>Področje</label><select id="taskArea"><option>Vrt</option><option>Rastlinjak</option><option>Maline</option><option>Sadovnjak</option><option>Drugo</option></select></div></div><button onclick="addTask()">Dodaj opravilo</button></div><div class="card"><h3>Načrtovana opravila</h3><div id="taskList"></div></div>
+</section>
+<section id="diary" class="page">
+ <h2>📓 Dnevnik vrta</h2><div class="card"><h3>Nov zapis</h3><label>Datum</label><input id="diaryDate" type="date"><label>Naslov</label><input id="diaryTitle" placeholder="npr. Pregled solate"><label>Opis</label><textarea id="diaryText" placeholder="Kaj si opravil, kaj opažaš, kakšno je stanje …"></textarea><label>Fotografija (iz telefona)</label><input id="diaryPhoto" type="file" accept="image/*" capture="environment"><button onclick="addDiary()">Shrani zapis</button><p class="muted">Fotografije in zapisi ostanejo shranjeni v tem brskalniku na telefonu.</p></div><div class="card"><h3>Pretekli zapisi</h3><div id="diaryList"></div></div>
+</section>
+<section id="settings" class="page">
+ <h2>⚙️ Nastavitve in varnostna kopija</h2><div class="card"><h3>Podatki</h3><p class="muted">Podatki se shranjujejo lokalno v brskalniku te naprave. Za prenos na drug telefon uporabi izvoz.</p><div class="row"><button onclick="exportData()">Izvozi varnostno kopijo</button><button class="secondary" onclick="document.getElementById('importFile').click()">Uvozi kopijo</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><button class="danger" onclick="clearData()">Izbriši vse podatke</button></div><div class="card"><h3>O aplikaciji</h3><p>Moj VRT · osebni vrtnarski dnevnik za Android.</p><p class="muted">Za namestitev na začetni zaslon odpri aplikacijo v Chromu in izberi meni ⋮ → »Namesti aplikacijo« oziroma »Dodaj na začetni zaslon«.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>🏡</span>Domov</button>
+<button data-page="crops" onclick="showPage('crops')"><span>🌱</span>Posevki</button>
+<button data-page="calendar" onclick="showPage('calendar')"><span>📅</span>Opravila</button>
+<button data-page="diary" onclick="showPage('diary')"><span>📓</span>Dnevnik</button>
+<button data-page="settings" onclick="showPage('settings')"><span>⚙️</span>Nastavitve</button>
+</nav>
+<script>
+const KEY='moj-vrt-v1'; let db=JSON.parse(localStorage.getItem(KEY)||'{"crops":[],"tasks":[],"diary":[]}');
+const today=()=>new Date().toISOString().slice(0,10); ['cropDate','taskDate','diaryDate'].forEach(id=>document.getElementById(id).value=today());
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));}
+function addCrop(){let n=cropName.value.trim();if(!n)return alert('Vpiši ime posevka.');db.crops.unshift({id:Date.now(),name:n,place:cropPlace.value,date:cropDate.value,note:cropNote.value});cropName.value='';cropNote.value='';save()}
+function addTask(){let n=taskName.value.trim();if(!n)return alert('Vpiši opravilo.');db.tasks.push({id:Date.now(),name:n,date:taskDate.value,area:taskArea.value,done:false});taskName.value='';save()}
+function addDiary(){let title=diaryTitle.value.trim(),txt=diaryText.value.trim(),f=diaryPhoto.files[0];if(!title&&!txt&&!f)return alert('Dodaj vsaj naslov, opis ali fotografijo.');let finish=photo=>{db.diary.unshift({id:Date.now(),date:diaryDate.value,title,txt,photo});save();diaryTitle.value='';diaryText.value='';diaryPhoto.value=''};if(f){let r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(f)}else finish('')}
+function del(kind,id){if(confirm('Res želiš izbrisati?')){db[kind]=db[kind].filter(x=>x.id!==id);save()}}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);t.done=!t.done;save()}
+function render(){
+ cropCount.textContent=db.crops.length;entryCount.textContent=db.diary.length;
+ cropList.innerHTML=db.crops.length?db.crops.map(x=>`<div class="item"><div class="row"><div><b>${esc(x.name)}</b> <span class="tag">${esc(x.place)}</span><div class="muted">${esc(x.date||'Brez datuma')} · ${esc(x.note)}</div></div><button class="danger" onclick="del('crops',${x.id})">Izbriši</button></div></div>`).join(''):'<div class="empty">Še nimaš vpisanih posevkov.</div>';
+ taskList.innerHTML=db.tasks.length?[...db.tasks].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="item check"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask(${x.id})"><div style="flex:1"><b style="${x.done?'text-decoration:line-through':''}">${esc(x.name)}</b><div class="muted">${esc(x.date)} · ${esc(x.area)}</div></div><button class="danger" onclick="del('tasks',${x.id})">×</button></div>`).join(''):'<div class="empty">Ni načrtovanih opravil.</div>';
+ diaryList.innerHTML=db.diary.length?db.diary.map(x=>`<div class="item"><div class="row"><div><b>${esc(x.title||'Zapis')}</b><div class="muted">${esc(x.date)}</div></div><button class="danger" onclick="del('diary',${x.id})">Izbriši</button></div><p>${esc(x.txt)}</p>${x.photo?`<img class="photo" src="${x.photo}" alt="Fotografija vrta">`:''}</div>`).join(''):'<div class="empty">Dnevnik je še prazen.</div>';
+ let pending=db.tasks.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+ weekly.innerHTML=pending.length?pending.map(x=>`<div class="item"><b>${esc(x.name)}</b><div class="muted">${esc(x.date)} · ${esc(x.area)}</div></div>`).join(''):'<div class="empty">Dodaj opravila v koledar. Pozimi preveri prezračevanje rastlinjaka, stanje zimske solate in motovilca ter opore malin.</div>';
+}
+async function loadWeather(){weatherNote.textContent='Pridobivam podatke …';try{let u='https://api.open-meteo.com/v1/forecast?latitude=46.25&longitude=15.17&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=Europe%2FLjubljana';let d=await(await fetch(u)).json(),c=d.current,day=d.daily;weather.innerHTML=`<div class="metric"><div class="muted">Trenutno</div><div class="big">${Math.round(c.temperature_2m)} °C</div><div class="muted">Vlaga ${c.relative_humidity_2m}% · veter ${Math.round(c.wind_speed_10m)} km/h</div></div><div class="metric"><div class="muted">Danes</div><div class="big">${Math.round(day.temperature_2m_max[0])}° / ${Math.round(day.temperature_2m_min[0])}°</div><div class="muted">Možnost padavin ${day.precipitation_probability_max[0]}%</div></div>`;weatherNote.textContent='Podatki za okolico Žalca · osveženo '+new Date().toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})}catch(e){weatherNote.textContent='Vremenskih podatkov trenutno ni mogoče naložiti. Preveri internetno povezavo.'}}
+function exportData(){let a=document.createElement('a'),b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='moj-vrt-varnostna-kopija.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.crops||!d.tasks||!d.diary)throw 0;db=d;save();alert('Podatki so uvoženi.')}catch(_){alert('Datoteka ni veljavna varnostna kopija Moj VRT.')}};r.readAsText(f)}
+function clearData(){if(confirm('Izbrisati vse posevke, opravila in zapise?')){db={crops:[],tasks:[],diary:[]};save()}}
+render();loadWeather();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>

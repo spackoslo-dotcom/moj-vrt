@@ -1,0 +1,21 @@
+MOJ VRT – Android PWA
+====================
+
+Vsebina:
+- posevki in lokacije (vrt, rastlinjak, sadovnjak)
+- koledar opravil s potrjevanjem opravljenega
+- dnevnik z besedilom in fotografijami
+- vreme za okolico Žalca (Open-Meteo)
+- izvoz in uvoz varnostne kopije
+- osnovno delovanje brez povezave po prvem nalaganju
+
+NAMESTITEV:
+1. Datoteke objavi na spletnem gostovanju, ki podpira HTTPS (npr. GitHub Pages ali drugo statično gostovanje).
+2. Na Samsung Galaxy A55 odpri objavljeni HTTPS naslov v Google Chromu.
+3. Odpri meni ⋮ in izberi »Namesti aplikacijo« ali »Dodaj na začetni zaslon«.
+4. Aplikacija se nato odpre v svojem oknu.
+
+OPOMBA:
+To je samostojna spletna aplikacija PWA, ne APK iz trgovine Google Play.
+Podatki so shranjeni lokalno v brskalniku/aplikaciji na posamezni napravi. Redno izvozi varnostno kopijo.
+Za fotografije uporabi manjše slike, ker je prostor brskalnika omejen.
